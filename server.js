@@ -23,6 +23,12 @@ for (const metodo of ["get", "post", "patch", "delete"]) {
     fn ? original(rota, (req, res, next) => Promise.resolve(fn(req, res)).catch(next)) : original(rota);
 }
 app.use(express.json({ limit: "5mb" }));
+app.use("/api", (req, res, next) => {
+  const senha = process.env.ADMIN_PASSWORD;
+  if (req.method === "GET" || (!senha && !process.env.VERCEL)) return next();
+  if (senha && req.get("x-senha") === encodeURIComponent(senha)) return next();
+  res.status(401).json({ erro: "Senha incorreta." });
+});
 app.use(express.static("public"));
 
 const decodificar = (t) =>
@@ -104,4 +110,5 @@ app.use((erro, req, res, next) => {
   res.status(500).json({ erro: "Erro no banco de dados. Veja o terminal." });
 });
 
-app.listen(3000, "127.0.0.1", () => console.log("Abra http://localhost:3000"));
+if (!process.env.VERCEL) app.listen(3000, "127.0.0.1", () => console.log("Abra http://localhost:3000"));
+export default app;
