@@ -38,10 +38,20 @@ function criarCard(link) {
   li.querySelector("a").href = link.url;
   li.querySelector("img").src = link.imagem;
   if (!link.imagem || link.imagem.includes("s2/favicons")) {
+    const img = li.querySelector("img");
     const letra = Array.from(link.titulo || "?")[0].toUpperCase().replace(/[<&]/, "?");
     const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 208 176'><rect width='208' height='176' fill='#1c1210'/><circle cx='104' cy='88' r='56' fill='#ff7a00'/><text x='104' y='110' text-anchor='middle' font-family='Arial' font-size='64' font-weight='bold' fill='#fff'>" + letra + "</text></svg>";
-    li.querySelector("img").src = "data:image/svg+xml," + encodeURIComponent(svg);
-  }
+    const capa = "data:image/svg+xml," + encodeURIComponent(svg);
+    try {
+      const site = new URL(link.url || link.link || link.href).hostname;
+      img.onerror = () => { img.onerror = null; img.style.padding = "0"; img.src = capa; };
+      img.style.objectFit = "contain";
+      img.style.padding = "32px";
+      img.src = "https://www.google.com/s2/favicons?sz=128&domain=" + site;
+    } catch {
+      img.src = capa;
+    }
+  } // fim-logo
   li.querySelector("h2").textContent = link.titulo.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
   li.querySelector("p").textContent = link.url;
   li.querySelector(".data").textContent = "Adicionado em: " + new Date(link.criado_em).toLocaleDateString("pt-BR");
