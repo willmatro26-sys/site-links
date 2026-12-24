@@ -57,6 +57,7 @@ async function lerPagina(url) {
     };
     const titulo = meta("og:title") || html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1];
     if (titulo?.trim()) resultado.titulo = decodificar(titulo.trim());
+    if (/age verification/i.test(resultado.titulo)) resultado.titulo = url.pathname.split("/").filter(Boolean).pop() || url.hostname;
     const img = meta("og:image") || meta("twitter:image");
     if (img) resultado.imagem = new URL(img, r.url).href;
   } catch {
