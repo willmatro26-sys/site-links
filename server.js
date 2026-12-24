@@ -30,6 +30,7 @@ app.use("/api", (req, res, next) => {
   res.status(401).json({ erro: "Senha incorreta." });
 });
 app.use(express.static("public"));
+app.get("/", (req, res) => res.redirect("/index.html"));
 
 const decodificar = (t) =>
   t.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
