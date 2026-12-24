@@ -25,7 +25,7 @@ for (const metodo of ["get", "post", "patch", "delete"]) {
 app.use(express.json({ limit: "5mb" }));
 app.use("/api", (req, res, next) => {
   const senha = process.env.ADMIN_PASSWORD;
-  if (req.method === "GET" || (!senha && !process.env.VERCEL)) return next();
+  return next();
   if (senha && req.get("x-senha") === encodeURIComponent(senha)) return next();
   res.status(401).json({ erro: "Senha incorreta." });
 });

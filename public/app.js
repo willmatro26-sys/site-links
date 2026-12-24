@@ -1,7 +1,7 @@
 const fetchNormal = window.fetch.bind(window);
 window.fetch = async (url, opcoes = {}) => {
   if (!opcoes.method) return fetchNormal(url, opcoes);
-  const senha = localStorage.getItem("senha") || prompt("Senha:") || "";
+  const senha = "";
   const r = await fetchNormal(url, { ...opcoes, headers: { ...opcoes.headers, "x-senha": encodeURIComponent(senha) } });
   if (r.status === 401) localStorage.removeItem("senha");
   else localStorage.setItem("senha", senha);
