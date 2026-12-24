@@ -37,6 +37,11 @@ function criarCard(link) {
     </div>`;
   li.querySelector("a").href = link.url;
   li.querySelector("img").src = link.imagem;
+  if (!link.imagem || link.imagem.includes("s2/favicons")) {
+    const letra = Array.from(link.titulo || "?")[0].toUpperCase().replace(/[<&]/, "?");
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 208 176'><rect width='208' height='176' fill='#1c1210'/><circle cx='104' cy='88' r='56' fill='#ff7a00'/><text x='104' y='110' text-anchor='middle' font-family='Arial' font-size='64' font-weight='bold' fill='#fff'>" + letra + "</text></svg>";
+    li.querySelector("img").src = "data:image/svg+xml," + encodeURIComponent(svg);
+  }
   li.querySelector("h2").textContent = link.titulo.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
   li.querySelector("p").textContent = link.url;
   li.querySelector(".data").textContent = "Adicionado em: " + new Date(link.criado_em).toLocaleDateString("pt-BR");
