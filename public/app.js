@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 
 // categorias
 let filtro = "";
+let estado = "carregando";
 const detectar = (url) => {
   const h = new URL(url).hostname;
   if (h.includes("pornhub")) return "pornhub";
@@ -17,6 +18,10 @@ const atualizarVazio = () => {
     li.classList.toggle("hidden", !mostra);
     if (mostra) visiveis++;
   }
+  $("vazio").textContent =
+    estado === "carregando" ? "Carregando links..." :
+    estado === "erro" ? "Não foi possível carregar os links." :
+    "Nenhum link aqui ainda. Cole o primeiro acima.";
   $("vazio").classList.toggle("hidden", visiveis > 0);
 };
 
@@ -216,11 +221,17 @@ $("form").onsubmit = async (e) => {
   }
 };
 
+atualizarVazio(); // mostra "Carregando links..."
 fetch("/api/links")
   .then(async (r) => {
     const dados = await r.json().catch(() => ({}));
     if (!r.ok || !Array.isArray(dados)) throw new Error(dados.erro || "Erro " + r.status + " ao carregar os links.");
     $("lista").append(...dados.map(criarCard));
+    estado = "pronto";
     atualizarVazio();
   })
-  .catch((erro) => console.error(erro));
+  .catch((erro) => {
+    console.error(erro);
+    estado = "erro";
+    atualizarVazio();
+  });
