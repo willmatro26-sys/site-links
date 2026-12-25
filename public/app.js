@@ -178,6 +178,7 @@ $("menu").onclick = (e) => {
   filtro = botao.dataset.cat;
   for (const b of $("menu").children) b.setAttribute("aria-pressed", b === botao);
   atualizarVazio();
+  gsap.fromTo("#lista>li:not(.hidden)", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.06, ease: "power2.out", overwrite: true, clearProps: "transform,opacity" });
 };
 
 // miniatura da foto escolhida

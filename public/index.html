@@ -14,7 +14,11 @@ h1{font-family:Montserrat,sans-serif}
 .laranja{background:linear-gradient(#ff9a0a,#ff6a00);color:#140a04}
 .caixa{background:#1c1311ee;border:1px solid #5a4034}
 #form>div,#url{min-width:0}
-#menu button[aria-pressed="true"]{background:#ff8a00;border-color:#ff8a00;color:#140a04}
+#menu button{transition:background-color .35s ease,border-color .35s ease,color .35s ease,box-shadow .35s ease,transform .2s ease}
+#menu button:hover{border-color:#ff8a00;transform:translateY(-2px)}
+#menu button:active{transform:scale(.96)}
+#menu button[aria-pressed="true"]{background:#ff8a00;border-color:#ff8a00;color:#140a04;box-shadow:0 0 18px #ff7a0066}
+@media(prefers-reduced-motion:reduce){#menu button{transition:none;transform:none !important}}
 
 /* Foto lateral */
 .foto{
