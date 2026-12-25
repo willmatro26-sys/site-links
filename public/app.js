@@ -1,12 +1,3 @@
-const fetchNormal = window.fetch.bind(window);
-window.fetch = async (url, opcoes = {}) => {
-  if (!opcoes.method) return fetchNormal(url, opcoes);
-  const senha = "";
-  const r = await fetchNormal(url, { ...opcoes, headers: { ...opcoes.headers, "x-senha": encodeURIComponent(senha) } });
-  if (r.status === 401) localStorage.removeItem("senha");
-  else localStorage.setItem("senha", senha);
-  return r;
-};
 const $ = (id) => document.getElementById(id);
 
 // categorias
@@ -141,7 +132,7 @@ function criarCard(link) {
       if (!r.ok) throw new Error();
       gsap.to(li, { scale: 0.8, opacity: 0, duration: 0.3, onComplete: () => { li.remove(); atualizarVazio(); } });
     } catch {
-      $("aviso").textContent = "Não foi possível remover. O servidor está ligado?";
+      $("aviso").textContent = "Não foi possível remover.";
     }
   };
   return li;
@@ -226,6 +217,10 @@ $("form").onsubmit = async (e) => {
 };
 
 fetch("/api/links")
-  .then((r) => r.json())
-  .then((links) => { $("lista").append(...links.map(criarCard)); atualizarVazio(); })
-  .catch(() => ($("aviso").textContent = "Abra pelo endereço http://localhost:3000"));
+  .then(async (r) => {
+    const dados = await r.json().catch(() => ({}));
+    if (!r.ok || !Array.isArray(dados)) throw new Error(dados.erro || "Erro " + r.status + " ao carregar os links.");
+    $("lista").append(...dados.map(criarCard));
+    atualizarVazio();
+  })
+  .catch((erro) => ($("aviso").textContent = erro.message));

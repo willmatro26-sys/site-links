@@ -2,7 +2,7 @@ import express from "express";
 import { neon } from "@neondatabase/serverless";
 
 if (!process.env.DATABASE_URL) {
-  console.error("Falta a DATABASE_URL no arquivo .env");
+  console.error("Falta a variável DATABASE_URL");
   process.exit(1);
 }
 const sql = neon(process.env.DATABASE_URL);
@@ -24,12 +24,6 @@ for (const metodo of ["get", "post", "patch", "delete"]) {
     fn ? original(rota, (req, res, next) => Promise.resolve(fn(req, res)).catch(next)) : original(rota);
 }
 app.use(express.json({ limit: "5mb" }));
-app.use("/api", (req, res, next) => {
-  const senha = process.env.ADMIN_PASSWORD;
-  return next();
-  if (senha && req.get("x-senha") === encodeURIComponent(senha)) return next();
-  res.status(401).json({ erro: "Senha incorreta." });
-});
 app.use(express.static("public"));
 app.get("/", (req, res) => res.redirect("/index.html"));
 
@@ -111,8 +105,9 @@ app.delete("/api/links/:id", async (req, res) => {
 // erro do banco: responde sem derrubar o servidor
 app.use((erro, req, res, next) => {
   console.error(erro);
-  res.status(500).json({ erro: "Erro no banco de dados. Veja o terminal." });
+  res.status(500).json({ erro: "Erro no banco de dados. Veja os Logs." });
 });
 
-if (!process.env.VERCEL) app.listen(3000, "127.0.0.1", () => console.log("Abra http://localhost:3000"));
+// só abre a porta no seu computador; na Vercel não é usado
+if (!process.env.VERCEL) app.listen(3000, "127.0.0.1", () => console.log("Servidor local na porta 3000"));
 export default app;
