@@ -11,6 +11,18 @@ const detectar = (url) => {
   if (/(^|\.)(twitter|x)\.com$/.test(h)) return "twitter";
   return "";
 };
+// texto da área vazia; enquanto carrega, os pontinhos piscam
+let piscar;
+const escreverVazio = () => {
+  if (estado === "carregando") {
+    if (piscar) return;
+    $("vazio").innerHTML = 'Carregando links<span class="ponto">.</span><span class="ponto">.</span><span class="ponto">.</span>';
+    piscar = gsap.fromTo(".ponto", { opacity: 0.15 }, { opacity: 1, duration: 0.4, stagger: { each: 0.2, repeat: -1, yoyo: true } });
+    return;
+  }
+  piscar?.kill();
+  $("vazio").textContent = estado === "erro" ? "Não foi possível carregar os links." : "Nenhum link aqui ainda. Cole o primeiro acima.";
+};
 const atualizarVazio = () => {
   let visiveis = 0;
   for (const li of $("lista").children) {
@@ -18,10 +30,7 @@ const atualizarVazio = () => {
     li.classList.toggle("hidden", !mostra);
     if (mostra) visiveis++;
   }
-  $("vazio").textContent =
-    estado === "carregando" ? "Carregando links..." :
-    estado === "erro" ? "Não foi possível carregar os links." :
-    "Nenhum link aqui ainda. Cole o primeiro acima.";
+  escreverVazio();
   $("vazio").classList.toggle("hidden", visiveis > 0);
 };
 
