@@ -223,4 +223,4 @@ fetch("/api/links")
     $("lista").append(...dados.map(criarCard));
     atualizarVazio();
   })
-  .catch((erro) => ($("aviso").textContent = erro.message));
+  .catch((erro) => console.error(erro));
