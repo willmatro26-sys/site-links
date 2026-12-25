@@ -12,11 +12,8 @@ body{font-family:Roboto,sans-serif;color:#fff;background:#0d0705 linear-gradient
 h1{font-family:Montserrat,sans-serif}
 .laranja{background:linear-gradient(#ff9a0a,#ff6a00);color:#140a04}
 .caixa{background:#1c1311ee;border:1px solid #5a4034}
-input[type=file]::file-selector-button{background:#1c1311;color:#fff;border:1px solid #8a5a3a;border-radius:10px;padding:12px 18px;margin-right:14px;font-weight:700;cursor:pointer}
 #form>div,#url{min-width:0}
-input[type=file]{max-width:100%;color:transparent}
-/* #foto fica fora do form: "required" só serve para marcar quando há foto escolhida */
-#foto:valid::file-selector-button{background:#ff8a00;border-color:#ff8a00;color:#140a04}
+#menu button[aria-pressed="true"]{background:#ff8a00;border-color:#ff8a00;color:#140a04}
 
 /* Foto lateral */
 .foto{
@@ -24,7 +21,6 @@ input[type=file]{max-width:100%;color:transparent}
   width:auto;height:100vh;height:100dvh;max-width:66vw;
   object-fit:cover;object-position:right bottom;
   mix-blend-mode:lighten;
-  /* Fade longo e inclinado, com curva suave (sem linha marcada) */
   --fade:linear-gradient(to right,
     transparent 6%,
     rgb(0 0 0/.02) 9%,
@@ -39,7 +35,6 @@ input[type=file]{max-width:100%;color:transparent}
   -webkit-mask-image:var(--fade);
   mask-image:var(--fade);
 }
-/* Brilho quente que liga a foto ao fundo */
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 34vw 75vh at 70% 55%,#ff6a0030,#ff6a0014 45%,transparent 100%);
@@ -66,8 +61,6 @@ body::before{
 #lista>li:hover,#lista>li:focus-within{
   box-shadow:0 0 0 1px #ff8a0044,0 0 26px #ff7a0066,0 0 70px #ff6a0033 !important;
 }
-
-/* Imagem do card: inteira e responsiva */
 #lista>li>img{
   width:100%;height:auto;aspect-ratio:16/10;
   object-fit:cover;object-position:center;align-self:center;
@@ -78,27 +71,22 @@ body::before{
 @media(max-width:1023px){.foto{top:0;left:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:60% top;opacity:.2;-webkit-mask-image:none;mask-image:none}}
 @media(prefers-reduced-motion:reduce){#lista>li{transition:none}#lista>li::before{animation:none}}
 
-/* Telas intermediárias: link em uma linha inteira, canal e botão embaixo */
+/* Telas intermediárias */
 @media(min-width:640px) and (max-width:1279px){
   #form{flex-wrap:wrap}
   #form>div:first-child{flex:1 0 100%}
   #form>div:nth-child(2){flex:1}
 }
-/* Tablet: imagem menor para o texto e os botões caberem */
 @media(min-width:640px) and (max-width:900px){
   #lista>li>img{width:12rem}
   #lista>li>div{min-width:0}
 }
-
-/* Notebook pequeno: conteúdo mais estreito para não cobrir a foto */
 @media(min-width:1024px) and (max-width:1279px){
   body>main[class]{width:58vw;padding-left:4vw}
   .foto{right:-4vw}
 }
 
-/*--------------------*/
-
-/* Nome luminoso: halo pulsante + reflexo que atravessa as letras */
+/* Nome luminoso */
 h1{white-space:nowrap}
 h1,h1 span{
   background:linear-gradient(110deg,var(--cor) 40%,var(--luz) 50%,var(--cor) 60%) 100% 0/300% 100%;
@@ -125,19 +113,30 @@ h1 span{--cor:#ff7a00;--luz:#fff1dc}
     </div>
   </header>
   <form id="form" class="flex flex-col sm:flex-row gap-5">
-    <div class="caixa flex-1 flex items-center gap-4 rounded-xl px-6 focus-within:border-[#ff7a00]"><svg class="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+    <div class="caixa flex-1 flex items-center gap-4 rounded-xl px-6 focus-within:border-[#ff7a00]">
+      <svg class="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
       <input id="url" required placeholder="Cole o link aqui" aria-label="Link" class="w-full bg-transparent py-5 text-xl outline-none">
+      <img id="previa" alt="Foto selecionada" class="hidden w-11 h-11 shrink-0 rounded-lg object-cover border border-[#ff7a00]">
+      <label title="Enviar foto" class="shrink-0 cursor-pointer text-[#ff8a00]">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <input id="foto" type="file" accept="image/*" aria-label="Foto" class="sr-only">
+      </label>
     </div>
     <div class="caixa flex items-center rounded-xl px-6 sm:w-64 focus-within:border-[#ff7a00]">
       <input id="canal" maxlength="80" placeholder="Nome do canal" aria-label="Nome do canal" class="w-full min-w-0 bg-transparent py-5 text-xl outline-none">
     </div>
     <button id="salvar" class="laranja flex items-center justify-center gap-4 rounded-xl px-10 py-5 text-xl font-bold disabled:opacity-60"><svg class="w-8 h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Salvar link</button>
   </form>
-  <div class="px-2 mt-4">
-    <input id="foto" aria-label="Foto" type="file" accept="image/*" required class="block">
-    <p id="aviso" role="status" class="mt-5 min-h-6 text-lg font-bold text-[#ff8a00]"></p>
-  </div>
-  <p id="vazio" class="hidden py-10 text-neutral-300">Nenhum link ainda. Cole o primeiro acima.</p>
+  <nav id="menu" aria-label="Categorias" class="flex flex-wrap gap-3 mt-4">
+    <button type="button" data-cat="" aria-pressed="true" class="caixa rounded-xl px-5 py-3 font-bold">Todos</button>
+    <button type="button" data-cat="pornhub" aria-pressed="false" class="caixa rounded-xl px-5 py-3 font-bold">Pornhub</button>
+    <button type="button" data-cat="xred" aria-pressed="false" class="caixa rounded-xl px-5 py-3 font-bold">Xred</button>
+    <button type="button" data-cat="eporner" aria-pressed="false" class="caixa rounded-xl px-5 py-3 font-bold">Eporner</button>
+    <button type="button" data-cat="twitter" aria-pressed="false" class="caixa rounded-xl px-5 py-3 font-bold">Twitter</button>
+    <button type="button" data-cat="ia" aria-pressed="false" class="caixa rounded-xl px-5 py-3 font-bold">I.A</button>
+  </nav>
+  <p id="aviso" role="status" class="mt-4 min-h-6 text-lg font-bold text-[#ff8a00]"></p>
+  <p id="vazio" class="hidden py-10 text-neutral-300">Nenhum link aqui ainda. Cole o primeiro acima.</p>
   <ul id="lista" class="mt-8 space-y-5 max-w-[56rem]"></ul>
 </main>
 <script src="app.js"></script>

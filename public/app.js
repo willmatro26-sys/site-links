@@ -8,7 +8,26 @@ window.fetch = async (url, opcoes = {}) => {
   return r;
 };
 const $ = (id) => document.getElementById(id);
-const atualizarVazio = () => $("vazio").classList.toggle("hidden", $("lista").children.length > 0);
+
+// categorias
+let filtro = "";
+const detectar = (url) => {
+  const h = new URL(url).hostname;
+  if (h.includes("pornhub")) return "pornhub";
+  if (h.includes("xred")) return "xred";
+  if (h.includes("eporner")) return "eporner";
+  if (/(^|\.)(twitter|x)\.com$/.test(h)) return "twitter";
+  return "";
+};
+const atualizarVazio = () => {
+  let visiveis = 0;
+  for (const li of $("lista").children) {
+    const mostra = !filtro || li.dataset.categoria === filtro;
+    li.classList.toggle("hidden", !mostra);
+    if (mostra) visiveis++;
+  }
+  $("vazio").classList.toggle("hidden", visiveis > 0);
+};
 
 // apaga o aviso depois de 3 segundos
 let timerAviso;
@@ -22,6 +41,7 @@ function criarCard(link) {
   const li = document.createElement("li");
   li.className = "caixa flex flex-col sm:flex-row gap-4 sm:gap-7 rounded-2xl p-4 sm:p-6";
   li.style.boxShadow = "0 0 18px #ff7a0055";
+  li.dataset.categoria = link.categoria || detectar(link.url);
   li.innerHTML = `
     <img alt="" class="w-full sm:w-52 h-40 sm:h-44 shrink-0 object-contain rounded-xl bg-black/40">
     <div class="flex-1 min-w-0 flex flex-col">
@@ -82,7 +102,7 @@ function criarCard(link) {
       return false;
     }
   };
-  // clique no nome e escreva ali mesmo: Enter ou clicar fora salva, Esc cancela
+  // Enter ou clicar fora salva, Esc cancela
   canal.contentEditable = "true";
   canal.onfocus = () => {
     if (!link.canal) canal.textContent = "";
@@ -134,16 +154,13 @@ const lerFoto = (arquivo) => new Promise((ok, falha) => {
   leitor.readAsDataURL(arquivo);
 });
 
-// Caixinha do topo com o link vazio: o nome vai para o card mais recente,
-// se ele ainda não tiver nome (assim nunca apaga um nome já salvo)
+// Caixinha do topo com o link vazio: o nome vai para o card mais recente sem nome
 const cardSemNome = () => {
-  const card = $("lista").firstElementChild;
+  const card = $("lista").querySelector("li:not(.hidden)");
   return !$("url").value.trim() && card?.semNome() ? card : null;
 };
 
-// aparece no card enquanto digita
 $("canal").addEventListener("input", () => cardSemNome()?.previa($("canal").value.trim()));
-// salva sozinho ao sair da caixinha ou apertar Enter
 $("canal").addEventListener("change", async () => {
   const nome = $("canal").value.trim();
   if (nome && (await cardSemNome()?.salvarCanal(nome))) $("canal").value = "";
@@ -153,6 +170,28 @@ $("canal").addEventListener("keydown", (e) => {
   e.preventDefault();
   $("canal").blur();
 });
+
+// menu de categorias
+$("menu").onclick = (e) => {
+  const botao = e.target.closest("button");
+  if (!botao) return;
+  filtro = botao.dataset.cat;
+  for (const b of $("menu").children) b.setAttribute("aria-pressed", b === botao);
+  atualizarVazio();
+};
+
+// miniatura da foto escolhida
+const limparPrevia = () => {
+  $("previa").classList.add("hidden");
+  $("previa").removeAttribute("src");
+};
+$("foto").addEventListener("change", () => {
+  const arquivo = $("foto").files[0];
+  if (!arquivo) return limparPrevia();
+  $("previa").src = URL.createObjectURL(arquivo);
+  $("previa").classList.remove("hidden");
+});
+$("form").addEventListener("reset", limparPrevia);
 
 $("form").onsubmit = async (e) => {
   e.preventDefault();
@@ -168,7 +207,7 @@ $("form").onsubmit = async (e) => {
     const r = await fetch("/api/links", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, foto, canal: $("canal").value }),
+      body: JSON.stringify({ url, foto, canal: $("canal").value, categoria: filtro }),
     });
     const dados = await r.json();
     if (!r.ok) throw new Error(dados.erro);
@@ -176,7 +215,6 @@ $("form").onsubmit = async (e) => {
     $("lista").prepend(card);
     gsap.from(card, { y: -30, opacity: 0, duration: 0.5, ease: "back.out(1.7)" });
     e.target.reset();
-    $("foto").value = "";
     $("aviso").textContent = "Link salvo.";
     atualizarVazio();
   } catch (erro) {

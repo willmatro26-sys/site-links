@@ -15,6 +15,7 @@ await sql`CREATE TABLE IF NOT EXISTS links (
 )`;
 await sql`ALTER TABLE links ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ DEFAULT now()`;
 await sql`ALTER TABLE links ADD COLUMN IF NOT EXISTS canal TEXT`;
+await sql`ALTER TABLE links ADD COLUMN IF NOT EXISTS categoria TEXT`;
 
 const app = express();
 for (const metodo of ["get", "post", "patch", "delete"]) {
@@ -81,9 +82,11 @@ app.post("/api/links", async (req, res) => {
   }
   const pagina = await lerPagina(url);
   const foto = req.body.foto?.startsWith("data:image/") ? req.body.foto : null;
+  const categorias = ["pornhub", "xred", "eporner", "twitter", "ia"];
+  const categoria = categorias.includes(req.body.categoria) ? req.body.categoria : null;
   const [novo] = await sql`
-    INSERT INTO links (url, titulo, imagem, canal)
-    VALUES (${url.href}, ${pagina.titulo}, ${foto || pagina.imagem}, ${limparCanal(req.body.canal)})
+    INSERT INTO links (url, titulo, imagem, canal, categoria)
+    VALUES (${url.href}, ${pagina.titulo}, ${foto || pagina.imagem}, ${limparCanal(req.body.canal)}, ${categoria})
     RETURNING *`;
   res.status(201).json(novo);
 });
